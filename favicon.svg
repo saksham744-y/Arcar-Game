@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+<defs><clipPath id="c"><circle cx="100" cy="100" r="92"/></clipPath></defs>
+<circle cx="100" cy="100" r="98" fill="#ffb100"/>
+<g clip-path="url(#c)">
+<rect width="200" height="200" fill="#161b24"/>
+<circle cx="100" cy="104" r="46" fill="#ffb100"/>
+<rect x="40" y="84" width="120" height="3" fill="#161b24"/>
+<rect x="40" y="92" width="120" height="4" fill="#161b24"/>
+<rect x="40" y="99" width="120" height="5" fill="#161b24"/>
+<rect y="104" width="200" height="96" fill="#0b0e13"/>
+<polygon points="95,104 105,104 196,200 4,200" fill="#2d3541"/>
+<polygon points="95,104 96.6,104 26,200 4,200" fill="#f4f4f4"/>
+<polygon points="105,104 103.4,104 174,200 196,200" fill="#f4f4f4"/>
+<polygon points="99.4,108 100.6,108 101,115 99,115" fill="#ffb100"/>
+<polygon points="99,122 101,122 102,134 98,134" fill="#ffb100"/>
+<polygon points="98.2,142 101.8,142 103.6,164 96.4,164" fill="#ffb100"/>
+<polygon points="97,176 103,176 106.5,200 93.5,200" fill="#ffb100"/>
+</g></svg>

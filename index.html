@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
+<link rel="apple-touch-icon" href="favicon-192.png">
+<title>Highway Rush - 3D Car Game</title>
+<meta name="claude:search" content="Highway Rush is a 3D endless highway driving game built with Three.js and GSAP. Pick from eight cars in a garage, choose a paint colour, set time of day (day, sunset, night) and difficulty, then weave through traffic, collect coins and nitro. Realistic road, trees and city skyline. Similar to Traffic Racer.">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="fade"></div><div id="flash"></div><div id="vignette"></div>
+
+<!-- HUD -->
+<div id="hud" style="opacity:0;visibility:hidden">
+  <div class="stat tl"><span class="lbl">SCORE</span><span id="score" class="val">0</span><span class="sub"><b id="coins">0</b> coins</span></div>
+  <div class="stat tr"><span class="lbl">BEST</span><span id="best" class="val sm">0</span></div>
+  <button id="pausebtn" aria-label="Pause">II</button>
+  <div id="speedo"><span id="kmh">0</span><small>KM/H</small></div>
+  <div id="nitro"><span>NITRO</span><div class="bar"><i id="nitrofill"></i></div></div>
+</div>
+<button id="mute" title="Sound (M)" aria-label="Toggle sound">&#9835;</button>
+<button id="fsbtn" title="Full screen (F)" aria-label="Full screen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+<div id="popups"></div>
+<div id="count"></div>
+
+<!-- MENUS -->
+<div id="ui">
+  <section id="screen-main" class="panel screen">
+    <div class="logo" id="title" aria-label="Highway Rush"></div>
+    <div class="stripe"><i></i><i></i><i></i></div>
+    <p class="tag">Weave through highway traffic. Grab coins. Push your limits.</p>
+    <div class="chips"><div class="chip"><span>BEST</span><b id="m-best">0</b></div><div class="chip"><span>COINS</span><b id="m-coins">0</b></div></div>
+    <button class="btn primary" id="b-play">PLAY</button>
+    <div class="row2"><button class="btn" id="b-garage">GARAGE</button><button class="btn" id="b-settings">SETTINGS</button></div>
+    <button class="btn ghost" id="b-help">HOW TO PLAY</button>
+  </section>
+
+  <section id="screen-garage" class="panel screen" style="visibility:hidden;opacity:0">
+    <header><button class="back" data-back aria-label="Back">&#8592;</button><h2>GARAGE</h2><div class="chip small"><b id="g-coins">0</b> coins</div></header>
+    <div class="carname"><span id="g-name">Falcon GT</span><em id="g-lock">LOCKED</em></div>
+    <div class="carcls" id="g-cls">Sports Coupe</div>
+    <div class="stats" id="g-stats"></div>
+    <div id="g-up"></div>
+    <div class="sw-label">PAINT <span id="sw-name"></span></div>
+    <div id="swatches"></div>
+    <button class="btn primary" id="g-action">SELECT</button>
+  </section>
+
+  <section id="screen-settings" class="panel screen" style="visibility:hidden;opacity:0">
+    <header><button class="back" data-back aria-label="Back">&#8592;</button><h2>SETTINGS</h2></header>
+    <div id="set-list"></div>
+  </section>
+
+  <section id="screen-help" class="panel screen" style="visibility:hidden;opacity:0">
+    <header><button class="back" data-back aria-label="Back">&#8592;</button><h2>HOW TO PLAY</h2></header>
+    <div class="help">
+      <div><span><kbd>&larr;</kbd><kbd>&rarr;</kbd> or <kbd>A</kbd><kbd>D</kbd></span>Steer</div>
+      <div><span><kbd>&uarr;</kbd> / <kbd>W</kbd></span>Accelerate</div>
+      <div><span><kbd>&darr;</kbd> / <kbd>S</kbd></span>Brake</div>
+      <div><span><kbd>Space</kbd> / <kbd>Shift</kbd></span>Nitro boost</div>
+      <div><span><kbd>P</kbd> / <kbd>Esc</kbd></span>Pause</div>
+      <div><span><kbd>M</kbd></span>Sound on / off</div>
+    </div>
+    <ul class="tips">
+      <li>Pass close to traffic for <b>near-miss</b> bonus points and a little nitro.</li>
+      <li>Coins add to your score and are banked to unlock new cars in the Garage.</li>
+      <li>Blue crystals refill your nitro tank.</li>
+    </ul>
+  </section>
+</div>
+
+<div id="carnav" style="visibility:hidden;opacity:0">
+  <button id="nav-prev" aria-label="Previous car">&#9664;</button><span id="nav-count">1 / 4</span><button id="nav-next" aria-label="Next car">&#9654;</button>
+</div>
+
+<div id="center">
+  <div id="over" class="panel" style="visibility:hidden;opacity:0">
+    <div class="wreck">CRASHED</div>
+    <div id="newbest" class="newbest">NEW BEST!</div>
+    <div class="grid">
+      <div><span class="lbl">SCORE</span><b id="o-score">0</b></div>
+      <div><span class="lbl">BEST</span><b id="o-best">0</b></div>
+      <div><span class="lbl">COINS</span><b id="o-coins">0</b></div>
+      <div><span class="lbl">DISTANCE</span><b id="o-dist">0 m</b></div>
+    </div>
+    <button class="btn primary" id="o-again">RACE AGAIN <small>(R)</small></button>
+    <div class="row2"><button class="btn" id="o-garage">GARAGE</button><button class="btn" id="o-menu">MAIN MENU</button></div>
+  </div>
+  <div id="pause" class="panel" style="visibility:hidden;opacity:0">
+    <div class="wreck" style="color:#fff">PAUSED</div>
+    <button class="btn primary" id="p-resume">RESUME</button>
+    <p class="taphint">or tap anywhere to resume</p>
+    <div class="row2"><button class="btn" id="p-restart">RESTART</button><button class="btn" id="p-menu">MAIN MENU</button></div>
+  </div>
+</div>
+
+<div id="touch">
+  <div class="grp"><button data-k="left">&#9664;</button><button data-k="right">&#9654;</button></div>
+  <div class="grp r"><button data-k="nitro" class="w n">BOOST</button><div class="col"><button data-k="gas" class="s">&#9650;</button><button data-k="brake" class="s">&#9660;</button></div></div>
+</div>
+<div id="rotate"><div class="ph"></div><p>Rotate your phone<br>to play in landscape</p></div>
+
+<script src="lib/three.min.js"></script>
+<script src="lib/gsap.min.js"></script>
+<script src="js/ads.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
