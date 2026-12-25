@@ -907,7 +907,6 @@ function runCountdown(done){
 }
 function startRun(){
   document.body.classList.add('ingame');
-  try{const so=window.screen.orientation;if(coarse&&so&&so.lock)so.lock('landscape').catch(()=>{});}catch(e){}
   initAudio();engineQuiet(false);
   if(curSpec.id!==save.car)setCar(carById(save.car),0);
   gsap.killTweensOf([cam,'#over','#pause','#count']);
@@ -978,7 +977,7 @@ if(!fsReq)$('#fsbtn').style.display='none';
 $('#fsbtn').addEventListener('click',toggleFS);
 addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat)toggleFS();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.mode==='playing')pauseGame();});
-addEventListener('resize',()=>{if(coarse&&innerHeight>innerWidth&&S.mode==='playing')pauseGame();});
+
 $('#mute').addEventListener('click',e=>{setMute(!A.muted);e.currentTarget.blur();});
 
 /* ================= UPDATE ================= */
