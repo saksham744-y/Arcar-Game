@@ -19,11 +19,19 @@ const canvas=$('#c'),coarse=matchMedia('(pointer:coarse)').matches;
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});}
 catch(e){document.body.insertAdjacentHTML('beforeend','<p style="position:fixed;z-index:9;padding:2rem">WebGL is not available in this browser.</p>');return;}
-function applyQuality(){renderer.setPixelRatio(save.set.quality==='low'?1:Math.min(devicePixelRatio||1,coarse?1.5:2));renderer.setSize(innerWidth,innerHeight);}
+let rot=false;
+const LW=()=>rot?innerHeight:innerWidth,LH=()=>rot?innerWidth:innerHeight;
+function applyRot(){
+  rot=coarse&&innerHeight>innerWidth;const el=document.documentElement;
+  el.classList.toggle('rot',rot);el.classList.toggle('short',LH()<=520);
+  el.style.setProperty('--W',LW()+'px');el.style.setProperty('--H',LH()+'px');el.style.setProperty('--VW',innerWidth+'px');
+}
+applyRot();
+function applyQuality(){renderer.setPixelRatio(save.set.quality==='low'?1:Math.min(devicePixelRatio||1,coarse?1.5:2));renderer.setSize(LW(),LH());}
 applyQuality();
 const scene=new THREE.Scene();
 scene.fog=new THREE.Fog(0xc3d9ea,60,330);
-const camera=new THREE.PerspectiveCamera(64,innerWidth/innerHeight,0.5,720);
+const camera=new THREE.PerspectiveCamera(64,LW()/LH(),0.5,720);
 const hemi=new THREE.HemisphereLight(0xcfe6ff,0x7a8a60,1);scene.add(hemi);
 const sunLight=new THREE.DirectionalLight(0xfff1d6,1);scene.add(sunLight);
 
@@ -1068,7 +1076,7 @@ function update(dt,elapsed){
   const roll=J.roll*b;camera.up.set(Math.sin(roll),Math.cos(roll),0);
   camera.lookAt(orbitT.lerp(chaseT,b));
   camera.fov=62+Math.min(S.speed,90)*.1+cam.fovX+J.fov;
-  const w=innerWidth,h=innerHeight,off=(w>820&&b<1&&S.mode!=='playing'&&S.mode!=='paused')?-w*.14*(1-b):0;
+  const w=LW(),h=LH(),off=(w>820&&b<1&&S.mode!=='playing'&&S.mode!=='paused')?-w*.14*(1-b):0;
   if(off)camera.setViewOffset(w,h,off,0,w,h);else{if(camera.view&&camera.view.enabled)camera.clearViewOffset();camera.updateProjectionMatrix();}
   engineSound(S.speed,S.rev);
   if(S.mode==='playing'||S.mode==='over')updateHud();
@@ -1103,7 +1111,7 @@ $$('#touch button').forEach(b=>{
   const k=b.dataset.k,on=e=>{e.preventDefault();keys[k]=true;b.classList.add('d');},off=e=>{e.preventDefault();keys[k]=false;b.classList.remove('d');};
   b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,off));b.addEventListener('contextmenu',e=>e.preventDefault());
 });
-addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();});
+addEventListener('resize',()=>{applyRot();renderer.setSize(LW(),LH());camera.aspect=LW()/LH();camera.updateProjectionMatrix();});
 
 /* ================= INTRO ================= */
 gsap.from('.logo .ltr',{y:70,rotationX:-80,autoAlpha:0,stagger:.06,duration:.9,ease:'back.out(2)',delay:.2});

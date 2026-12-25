@@ -1,5 +1,5 @@
 /* Highway Rush - styles (HUD, menus, garage, touch controls) */
-:root{--amber:#ffb100;--amber2:#ff8a00;--ink:#12161c;--glass:rgba(16,20,27,.74);--line:rgba(255,255,255,.14);--blue:#3ab0ff;--txt:#eef1f5;--mut:#9aa6b6}
+:root{--W:100vw;--H:100vh;--amber:#ffb100;--amber2:#ff8a00;--ink:#12161c;--glass:rgba(16,20,27,.74);--line:rgba(255,255,255,.14);--blue:#3ab0ff;--txt:#eef1f5;--mut:#9aa6b6}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#9cc4e8;color:var(--txt);font-family:'Rajdhani',system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -14,13 +14,13 @@ button{font-family:inherit;color:inherit}
 .stat{position:absolute;top:18px;display:flex;flex-direction:column;gap:2px;text-shadow:0 2px 10px rgba(0,0,0,.65)}
 .stat.tl{left:22px}.stat.tr{right:194px;align-items:flex-end}
 .lbl{font-size:11px;letter-spacing:.35em;color:var(--amber);font-weight:700}
-.val{font-size:clamp(28px,5vw,46px);font-weight:900;line-height:1;display:inline-block;transform-origin:left center;color:#fff}
-.val.sm{font-size:clamp(18px,3vw,26px);font-weight:700}
+.val{font-size:clamp(28px,calc(var(--W) * 0.05),46px);font-weight:900;line-height:1;display:inline-block;transform-origin:left center;color:#fff}
+.val.sm{font-size:clamp(18px,calc(var(--W) * 0.03),26px);font-weight:700}
 .sub{font-family:'Rajdhani';font-size:17px;font-weight:700;color:#ffe08a}
 #speedo{position:absolute;bottom:56px;left:50%;transform:translateX(-50%);text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.7)}
-#speedo span{font-size:clamp(40px,8vw,72px);font-weight:900;display:block;line-height:1;color:#fff}
+#speedo span{font-size:clamp(40px,calc(var(--W) * 0.08),72px);font-weight:900;display:block;line-height:1;color:#fff}
 #speedo small{font-size:12px;letter-spacing:.4em;color:var(--amber)}
-#nitro{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:min(320px,60vw);display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.3em;color:#cfe8ff;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+#nitro{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);width:min(320px,calc(var(--W) * 0.6));display:flex;align-items:center;gap:10px;font-size:11px;letter-spacing:.3em;color:#cfe8ff;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.7)}
 #nitro .bar{flex:1;height:10px;border-radius:6px;background:rgba(0,0,0,.45);overflow:hidden;border:1px solid rgba(255,255,255,.35)}
 #nitro i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(.3);background:linear-gradient(90deg,#1b7cff,#3ab0ff,#bfeaff);box-shadow:0 0 10px #3ab0ff}
 #pausebtn,#mute,#fsbtn{position:fixed;top:16px;width:46px;height:46px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(16,20,27,.6);color:#fff;font-size:18px;font-weight:700;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -28,14 +28,14 @@ button{font-family:inherit;color:inherit}
 #mute.off{opacity:.5;text-decoration:line-through}
 #popups{position:fixed;left:0;right:0;top:30%;height:0;pointer-events:none;z-index:4}
 .pop{position:absolute;left:50%;top:0;margin-left:-100px;width:200px;text-align:center;font-family:'Orbitron';font-weight:900;font-size:22px;color:var(--amber);text-shadow:0 2px 10px rgba(0,0,0,.7);opacity:0}
-#count{position:fixed;left:0;right:0;top:34%;text-align:center;font-family:'Orbitron';font-weight:900;font-size:clamp(70px,16vw,160px);color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6);opacity:0;pointer-events:none;z-index:4}
+#count{position:fixed;left:0;right:0;top:34%;text-align:center;font-family:'Orbitron';font-weight:900;font-size:clamp(70px,calc(var(--W) * 0.16),160px);color:#fff;text-shadow:0 4px 30px rgba(0,0,0,.6);opacity:0;pointer-events:none;z-index:4}
 
 .panel{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:18px;padding:26px 28px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
-#ui{position:fixed;inset:0;display:grid;align-content:center;justify-content:start;padding-left:5vw;pointer-events:none;z-index:5}
-#ui .screen{grid-area:1/1;width:min(420px,90vw);pointer-events:auto}
+#ui{position:fixed;inset:0;display:grid;align-content:center;justify-content:start;padding-left:calc(var(--W) * 0.05);pointer-events:none;z-index:5}
+#ui .screen{grid-area:1/1;width:min(420px,calc(var(--W) * 0.9));pointer-events:auto}
 #center{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:6}
-#center .panel{grid-area:1/1;width:min(440px,90vw);text-align:center;pointer-events:auto}
-.logo{font-family:'Orbitron';font-weight:900;font-size:clamp(38px,6.4vw,66px);line-height:.95;font-style:italic;display:flex;flex-wrap:wrap;column-gap:.03em;margin-bottom:10px;text-shadow:0 4px 18px rgba(0,0,0,.4)}
+#center .panel{grid-area:1/1;width:min(440px,calc(var(--W) * 0.9));text-align:center;pointer-events:auto}
+.logo{font-family:'Orbitron';font-weight:900;font-size:clamp(34px,calc(var(--W) * 0.045),54px);line-height:.95;font-style:italic;display:flex;flex-wrap:wrap;column-gap:.03em;margin-bottom:10px;text-shadow:0 4px 18px rgba(0,0,0,.4)}
 .logo .br{flex-basis:100%;height:0}
 .logo .ltr{display:inline-block;background:linear-gradient(180deg,#fff 20%,#c3ccd8);-webkit-background-clip:text;background-clip:text;color:transparent}
 .logo .ltr.a{background:linear-gradient(180deg,#ffd45c,var(--amber2));-webkit-background-clip:text;background-clip:text}
@@ -58,7 +58,7 @@ button{font-family:inherit;color:inherit}
 header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 header h2{margin:0;font-family:'Orbitron';font-weight:900;font-size:22px;letter-spacing:.14em;flex:1}
 .back{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.08);font-size:18px;cursor:pointer}.back:hover{background:rgba(255,255,255,.18)}
-.carname{font-family:'Orbitron';font-weight:900;font-size:clamp(24px,3.4vw,32px);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.carname{font-family:'Orbitron';font-weight:900;font-size:clamp(24px,calc(var(--W) * 0.034),32px);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .carname em{font-style:normal;font-size:11px;letter-spacing:.2em;background:#c0392b;color:#fff;padding:3px 8px;border-radius:6px;display:none}
 .carcls{color:var(--amber);font-weight:700;letter-spacing:.2em;text-transform:uppercase;font-size:13px;margin:2px 0 14px}
 .stats{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
@@ -78,14 +78,14 @@ header h2{margin:0;font-family:'Orbitron';font-weight:900;font-size:22px;letter-
 .help div{background:rgba(255,255,255,.06);border-radius:10px;padding:10px;font-size:15px;color:var(--mut);display:flex;flex-direction:column;gap:6px}.help span{color:#fff}
 kbd{font-family:'Orbitron';font-size:11px;padding:2px 7px;border-radius:5px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);margin:0 1px}
 .tips{margin:0;padding-left:20px;color:var(--mut);font-size:16px;line-height:1.35}.tips li{margin-bottom:6px}.tips b{color:var(--amber)}
-.wreck{font-family:'Orbitron';font-weight:900;font-size:clamp(34px,7vw,52px);color:#ff5a4d;margin-bottom:4px}
+.wreck{font-family:'Orbitron';font-weight:900;font-size:clamp(34px,calc(var(--W) * 0.07),52px);color:#ff5a4d;margin-bottom:4px}
 .newbest{display:none;margin:2px auto 0;font-family:'Orbitron';font-weight:700;color:var(--amber);letter-spacing:.3em;font-size:13px}
 #over .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 18px}
 #over .grid div{background:rgba(255,255,255,.07);border-radius:12px;padding:10px}
 #over .lbl{display:block;font-family:'Orbitron';font-size:10px;margin-bottom:4px}
 #over b{font-family:'Orbitron';font-size:22px}
 #pause .btn{margin-top:10px}#pause .row2{margin-top:10px}
-#carnav{position:fixed;left:64%;bottom:7vh;transform:translateX(-50%);display:flex;align-items:center;gap:16px;z-index:5;font-family:'Orbitron';font-size:13px;letter-spacing:.2em;text-shadow:0 2px 8px rgba(0,0,0,.7)}
+#carnav{position:fixed;left:64%;bottom:calc(var(--H) * 0.07);transform:translateX(-50%);display:flex;align-items:center;gap:16px;z-index:5;font-family:'Orbitron';font-size:13px;letter-spacing:.2em;text-shadow:0 2px 8px rgba(0,0,0,.7)}
 #carnav button{width:54px;height:54px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(16,20,27,.65);font-size:20px;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #carnav button:hover{background:rgba(255,177,0,.8);color:#1a1200}
 #touch{position:fixed;left:0;right:0;bottom:0;padding:0 16px 18px;display:none;justify-content:space-between;align-items:flex-end;z-index:3;pointer-events:none}
@@ -98,7 +98,7 @@ kbd{font-family:'Orbitron';font-size:11px;padding:2px 7px;border-radius:5px;bord
 body.ingame #touch{display:none}
 .taphint{display:none;margin:12px 0 0;font-size:14px;color:var(--mut);letter-spacing:.06em}
 @media (pointer:coarse){body.ingame #touch{display:flex}#speedo{bottom:120px}#nitro{bottom:96px}.taphint{display:block}}
-@media (pointer:coarse) and (orientation:landscape){#touch{padding:0 28px 14px}#speedo{bottom:34px}#nitro{bottom:12px}}
+
 @media (max-width:820px){
   #ui{align-content:end;justify-content:center;padding:0 0 12px}
   .panel{padding:18px}.tag{font-size:15px;margin-bottom:10px}.logo{font-size:40px}
@@ -114,28 +114,62 @@ body.ingame #touch{display:none}
 .upb:disabled{opacity:.45;cursor:default}.upb:not(:disabled):hover{border-color:#ffb100}
 
 /* phones held sideways: compact, scrollable panels, bigger readable touch targets */
-@media (max-height:520px){
-  #ui{align-content:center;justify-content:start;padding:0 0 0 3vw}
-  #ui .screen{width:min(400px,48vw);max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px);overflow-y:auto;overscroll-behavior:contain;padding:12px 16px}
-  .logo{font-size:32px;margin-bottom:6px}.stripe{margin:0 0 8px}.tag{font-size:14px;margin:0 0 8px}
-  .chips{margin-bottom:8px}.chip{padding:5px 10px}.chip b{font-size:17px}.chip span{font-size:9px}
-  .btn{padding:10px 12px;font-size:13px}.btn.primary{font-size:15px}.row2{margin-top:8px}.btn.ghost{margin-top:2px}
-  header{margin-bottom:8px}header h2{font-size:17px}.back{width:34px;height:34px}
-  .carname{font-size:22px}.carcls{margin:0 0 6px;font-size:12px}.stats{margin-bottom:8px;gap:4px}.stat-row{font-size:10px}
-  #g-up{margin:0 0 8px}.upb{padding:5px 4px}#swatches{margin-bottom:8px}
-  .help{grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}.help div{padding:6px 8px;font-size:13px;gap:3px}
-  .tips{font-size:13px;padding-left:18px}.tips li{margin-bottom:3px}
-  #carnav{left:75%;bottom:12px;top:auto;gap:12px;font-size:12px}#carnav button{width:46px;height:46px}
-  #center .panel{width:min(380px,70vw);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);overflow-y:auto;padding:14px 18px}
-  .wreck{font-size:30px;margin-bottom:2px}#over .grid{margin:8px 0 10px;gap:6px}#over .grid div{padding:6px 8px}#over b{font-size:18px}
-  #pause .btn,#pause .row2{margin-top:8px}.taphint{margin-top:8px;font-size:13px}
-  .stat{top:10px}.stat.tl{left:14px}.stat.tr{right:178px}
-  .stat .val{font-size:26px}.stat .val.sm{font-size:20px}.stat .sub{font-size:13px}
-  #pausebtn,#mute,#fsbtn{top:10px;width:42px;height:42px}#mute{right:12px}#fsbtn{right:60px}#pausebtn{right:108px}
-  .pop{font-size:17px}#count{top:28%}
-}
-@media (max-height:520px) and (pointer:coarse){
-  #touch{padding:0 18px 10px}#touch button{width:66px;height:66px;font-size:24px}
-  #touch button.w{width:78px;height:48px;font-size:12px}#touch button.s{width:56px;height:56px;font-size:22px}
-  #speedo{bottom:30px}#speedo span{font-size:44px}#nitro{bottom:10px;width:min(340px,38vw)}
-}
+html.short #ui{align-content:center;justify-content:start;padding:0 0 0 calc(var(--W) * 0.03)}
+html.short #ui .screen{width:min(400px,calc(var(--W) * 0.48));max-height:calc(calc(var(--H) * 1) - 20px);max-height:calc(calc(var(--H) * 1) - 20px);overflow-y:auto;overscroll-behavior:contain;padding:12px 16px}
+html.short .logo{font-size:32px;margin-bottom:6px}
+html.short .stripe{margin:0 0 8px}
+html.short .tag{font-size:14px;margin:0 0 8px}
+html.short .chips{margin-bottom:8px}
+html.short .chip{padding:5px 10px}
+html.short .chip b{font-size:17px}
+html.short .chip span{font-size:9px}
+html.short .btn{padding:10px 12px;font-size:13px}
+html.short .btn.primary{font-size:15px}
+html.short .row2{margin-top:8px}
+html.short .btn.ghost{margin-top:2px}
+html.short header{margin-bottom:8px}
+html.short header h2{font-size:17px}
+html.short .back{width:34px;height:34px}
+html.short .carname{font-size:22px}
+html.short .carcls{margin:0 0 6px;font-size:12px}
+html.short .stats{margin-bottom:8px;gap:4px}
+html.short .stat-row{font-size:10px}
+html.short #g-up{margin:0 0 8px}
+html.short .upb{padding:5px 4px}
+html.short #swatches{margin-bottom:8px}
+html.short .help{grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+html.short .help div{padding:6px 8px;font-size:13px;gap:3px}
+html.short .tips{font-size:13px;padding-left:18px}
+html.short .tips li{margin-bottom:3px}
+html.short #carnav{left:75%;bottom:12px;top:auto;gap:12px;font-size:12px}
+html.short #carnav button{width:46px;height:46px}
+html.short #center .panel{width:min(380px,calc(var(--W) * 0.7));max-height:calc(calc(var(--H) * 1) - 16px);max-height:calc(calc(var(--H) * 1) - 16px);overflow-y:auto;padding:14px 18px}
+html.short .wreck{font-size:30px;margin-bottom:2px}
+html.short #over .grid{margin:8px 0 10px;gap:6px}
+html.short #over .grid div{padding:6px 8px}
+html.short #over b{font-size:18px}
+html.short #pause .btn,html.short #pause .row2{margin-top:8px}
+html.short .taphint{margin-top:8px;font-size:13px}
+html.short .stat{top:10px}
+html.short .stat.tl{left:14px}
+html.short .stat.tr{right:178px}
+html.short .stat .val{font-size:26px}
+html.short .stat .val.sm{font-size:20px}
+html.short .stat .sub{font-size:13px}
+html.short #pausebtn,html.short #mute,html.short #fsbtn{top:10px;width:42px;height:42px}
+html.short #mute{right:12px}
+html.short #fsbtn{right:60px}
+html.short #pausebtn{right:108px}
+html.short .pop{font-size:17px}
+html.short #count{top:28%}
+@media (pointer:coarse){html.short #touch{padding:0 18px 10px}
+html.short #touch button{width:66px;height:66px;font-size:24px}
+html.short #touch button.w{width:78px;height:48px;font-size:12px}
+html.short #touch button.s{width:56px;height:56px;font-size:22px}
+html.short #speedo{bottom:30px}
+html.short #speedo span{font-size:44px}
+html.short #nitro{bottom:10px;width:min(340px,calc(var(--W) * 0.38))}}
+
+/* phones held upright: the whole game is turned sideways by default (JS sets html.rot and the --W/--H/--VW sizes) */
+html.rot,html.rot body{overflow:hidden}
+html.rot body{position:fixed;left:0;top:0;width:var(--W);height:var(--H);transform-origin:0 0;transform:translateX(var(--VW)) rotate(90deg)}
