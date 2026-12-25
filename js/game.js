@@ -6,7 +6,7 @@ if(!window.THREE||!window.gsap){document.body.insertAdjacentHTML('beforeend','<p
 
 /* ================= SAVE / SETTINGS ================= */
 const STORE='highway-rush-v1';
-const DEF={tod:'day',diff:'normal',cam:'near',quality:'high',sound:'on',junctions:'on'};
+const DEF={tod:'day',diff:'normal',cam:'near',quality:'high',sound:'on',junctions:'on',music:'on'};
 const save={best:0,coins:0,owned:['falcon'],car:'falcon',colors:{},up:{},set:Object.assign({},DEF)};
 try{const d=JSON.parse(localStorage.getItem(STORE)||'null');if(d){Object.assign(save,d);save.set=Object.assign({},DEF,d.set||{});}}catch(e){}
 function effSpec(c){const u=save.up[c.id]||[0,0,0];return Object.assign({},c,{top:c.top*(1+u[0]*.03),lat:c.lat*(1+u[1]*.07),drain:c.drain*(1-u[2]*.12)});}
@@ -537,21 +537,59 @@ applyTheme(save.set.tod,false);
 /* ================= AUDIO ================= */
 const A={ctx:null,muted:save.set.sound==='off'};
 function initAudio(){
-  if(A.ctx){if(A.ctx.state==='suspended')A.ctx.resume();A.g&&A.g.gain.setTargetAtTime(.12,A.ctx.currentTime,.2);return;}
+  if(A.ctx){if(A.ctx.state==='suspended')A.ctx.resume();return;}
   try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=A.ctx=new C();
     A.master=ctx.createGain();A.master.gain.value=A.muted?0:.55;A.master.connect(ctx.destination);
-    A.f=ctx.createBiquadFilter();A.f.type='lowpass';A.f.frequency.value=500;A.g=ctx.createGain();A.g.gain.value=0;
-    A.o1=ctx.createOscillator();A.o1.type='sawtooth';A.o2=ctx.createOscillator();A.o2.type='square';
-    const g2=ctx.createGain();g2.gain.value=.4;A.o1.connect(A.f);A.o2.connect(g2);g2.connect(A.f);A.f.connect(A.g);A.g.connect(A.master);
-    A.o1.start();A.o2.start();A.g.gain.setTargetAtTime(.12,ctx.currentTime,.3);}catch(e){}
+    /* engine: two detuned saws + sub, lowpassed, with a firing "chug" LFO, plus wind noise */
+    A.f=ctx.createBiquadFilter();A.f.type='lowpass';A.f.frequency.value=500;A.f.Q.value=2.5;
+    A.ch=ctx.createGain();A.ch.gain.value=.78;A.g=ctx.createGain();A.g.gain.value=0;
+    A.o1=ctx.createOscillator();A.o1.type='sawtooth';A.o2=ctx.createOscillator();A.o2.type='sawtooth';A.o2.detune.value=16;
+    A.o3=ctx.createOscillator();A.o3.type='sine';
+    const g2=ctx.createGain();g2.gain.value=.7;const g3=ctx.createGain();g3.gain.value=.9;
+    A.o1.connect(A.f);A.o2.connect(g2);g2.connect(A.f);A.o3.connect(g3);g3.connect(A.f);A.f.connect(A.ch);A.ch.connect(A.g);A.g.connect(A.master);
+    A.lfo=ctx.createOscillator();A.lfo.frequency.value=30;const lg=ctx.createGain();lg.gain.value=.22;A.lfo.connect(lg);lg.connect(A.ch.gain);
+    const nb=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;A.noise=nb;
+    const ns=ctx.createBufferSource();ns.buffer=nb;ns.loop=true;A.wf=ctx.createBiquadFilter();A.wf.type='bandpass';A.wf.frequency.value=700;A.wf.Q.value=.6;
+    A.wg=ctx.createGain();A.wg.gain.value=0;ns.connect(A.wf);A.wf.connect(A.wg);A.wg.connect(A.master);
+    A.mus=ctx.createGain();A.mus.gain.value=save.set.music==='off'?0:.4;A.mus.connect(A.master);
+    A.o1.start();A.o2.start();A.o3.start();A.lfo.start();ns.start();
+    startMusic();}catch(e){}
 }
-function engineQuiet(q){if(A.ctx)A.g.gain.setTargetAtTime(q?0:.12,A.ctx.currentTime,.15);}
-function engineSound(speed,rev){if(!A.ctx)return;const t=A.ctx.currentTime,f=38+speed*1.9+rev*70;A.o1.frequency.setTargetAtTime(f,t,.06);A.o2.frequency.setTargetAtTime(f*.5,t,.06);A.f.frequency.setTargetAtTime(260+speed*9+rev*320,t,.08);}
+function engineQuiet(q){if(!A.ctx)return;const t=A.ctx.currentTime;A.g.gain.setTargetAtTime(q?0:.14,t,.15);A.mus.gain.setTargetAtTime(save.set.music==='off'?0:(q?.15:.4),t,.3);if(q)A.wg.gain.setTargetAtTime(0,t,.1);}
+const GEARS=[0,16,30,44,58,1e9];
+function engineSound(speed,rev){if(!A.ctx)return;const t=A.ctx.currentTime;let g=0;while(speed>GEARS[g+1])g++;
+  const r=Math.min(1,(speed-GEARS[g])/Math.min(GEARS[g+1]-GEARS[g],30)),f=52+r*78+g*3+rev*75;
+  A.o1.frequency.setTargetAtTime(f,t,.05);A.o2.frequency.setTargetAtTime(f*1.005,t,.05);A.o3.frequency.setTargetAtTime(f*.5,t,.05);A.lfo.frequency.setTargetAtTime(f*.5,t,.05);
+  A.f.frequency.setTargetAtTime(380+r*520+g*110+rev*600,t,.07);
+  A.wg.gain.setTargetAtTime(Math.min(.1,speed*.0016),t,.2);A.wf.frequency.setTargetAtTime(500+speed*22,t,.2);}
+/* procedural driving soundtrack (A minor synthwave loop) */
+const MUS={bpm:116,step:0,next:0,timer:null,bar:0};
+const PROG=[0,-4,3,-2],BASSP=[0,0,12,0,0,7,0,12,0,0,12,0,10,0,7,0],ARP=[0,7,12,7,3+12,7,12,7];
+function mnote(n){return 55*Math.pow(2,n/12);}
+function mtone(f,t,dur,type,vol,cut){const ctx=A.ctx,o=ctx.createOscillator(),g=ctx.createGain(),fl=ctx.createBiquadFilter();o.type=type;o.frequency.value=f;fl.type='lowpass';fl.frequency.value=cut||1800;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(fl);fl.connect(g);g.connect(A.mus);o.start(t);o.stop(t+dur+.03);}
+function mnoise(t,dur,hp,vol,bp){const ctx=A.ctx,s=ctx.createBufferSource(),g=ctx.createGain(),fl=ctx.createBiquadFilter();s.buffer=A.noise;fl.type=bp?'bandpass':'highpass';fl.frequency.value=hp;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);s.connect(fl);fl.connect(g);g.connect(A.mus);s.start(t,Math.random());s.stop(t+dur+.02);}
+function musicStep(t,st){const ctx=A.ctx,sd=60/MUS.bpm/4,root=PROG[MUS.bar%4],i=st%16;
+  if(i%4===0){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.14);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(A.mus);o.start(t);o.stop(t+.22);}
+  if(i===4||i===12)mnoise(t,.16,1800,.35,true);
+  if(i%2===0)mnoise(t+(i%4===2?0:0),i%4===2?.07:.03,7000,i%4===2?.22:.1);
+  const b=BASSP[i];if(i%2===0||b)mtone(mnote(root+b),t,sd*1.8,'sawtooth',.2,420+((st>>4)%2)*160);
+  if(st%2===0){const n=ARP[(st>>1)%8];mtone(mnote(root+24+n),t,sd*1.6,'square',.045,2400);}
+  if(i===0)mtone(mnote(root+12),t,sd*15,'triangle',.09,900);
+  if(i===0)mtone(mnote(root+19+(MUS.bar%4===1?0:3)),t,sd*15,'triangle',.06,900);
+  if(i===15)MUS.bar++;}
+function startMusic(){if(MUS.timer||!A.ctx)return;MUS.next=A.ctx.currentTime+.1;
+  MUS.timer=setInterval(()=>{if(!A.ctx||A.ctx.state!=='running')return;const sd=60/MUS.bpm/4;if(MUS.next<A.ctx.currentTime)MUS.next=A.ctx.currentTime+.05;
+    while(MUS.next<A.ctx.currentTime+.25){if(save.set.music!=='off'&&!A.muted)musicStep(MUS.next,MUS.step);MUS.step++;MUS.next+=sd;}},60);}
+function setMusic(v){save.set.music=v;persist();refreshSettings();if(A.mus)A.mus.gain.setTargetAtTime(v==='off'?0:.4,A.ctx.currentTime,.1);}
+/* the browser only lets audio start after a tap: start the soundtrack on the first one */
+['pointerdown','keydown'].forEach(ev=>addEventListener(ev,()=>initAudio(),{once:true,passive:true}));
 function blip(f1,f2,dur,type,vol){if(!A.ctx)return;try{const t=A.ctx.currentTime,o=A.ctx.createOscillator(),g=A.ctx.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol||.25,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(A.master);o.start(t);o.stop(t+dur+.02);}catch(e){}}
 function crashSound(){if(!A.ctx)return;try{const ctx=A.ctx,len=ctx.sampleRate*.9,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
   for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);
   const s=ctx.createBufferSource();s.buffer=buf;const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=1400;const g=ctx.createGain();g.gain.value=.9;
-  s.connect(f);f.connect(g);g.connect(A.master);s.start();A.g.gain.setTargetAtTime(0,ctx.currentTime,.25);}catch(e){}blip(160,30,.6,'sawtooth',.35);}
+  s.connect(f);f.connect(g);g.connect(A.master);s.start();A.g.gain.setTargetAtTime(0,ctx.currentTime,.25);A.wg.gain.setTargetAtTime(0,ctx.currentTime,.1);}catch(e){}blip(160,30,.6,'sawtooth',.35);}
 function setMute(m){A.muted=m;save.set.sound=m?'off':'on';if(A.master)A.master.gain.value=m?0:.55;$('#mute').classList.toggle('off',m);persist();refreshSettings();}
 $('#mute').classList.toggle('off',A.muted);
 
@@ -594,7 +632,8 @@ const SET_SCHEMA=[
   {key:'cam',label:'CAMERA',opts:[['near','CLOSE'],['far','FAR']]},
   {key:'junctions',label:'ROAD JUNCTIONS',opts:[['on','ON'],['off','OFF']]},
   {key:'quality',label:'GRAPHICS',opts:[['high','HIGH'],['low','LOW']]},
-  {key:'sound',label:'SOUND',opts:[['on','ON'],['off','OFF']]}
+  {key:'sound',label:'SOUND',opts:[['on','ON'],['off','OFF']]},
+  {key:'music',label:'MUSIC',opts:[['on','ON'],['off','OFF']]}
 ];
 (function(){
   const list=$('#set-list');
@@ -608,6 +647,7 @@ const SET_SCHEMA=[
 function refreshSettings(){$$('#set-list .seg').forEach(seg=>{const k=seg.dataset.key;seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===save.set[k]));});}
 function setSetting(k,v){
   if(k==='sound'){setMute(v==='off');return;}
+  if(k==='music'){setMusic(v);return;}
   save.set[k]=v;persist();refreshSettings();
   if(k==='tod')applyTheme(v,true);
   if(k==='quality')applyQuality();
@@ -1117,5 +1157,16 @@ addEventListener('resize',()=>{applyRot();renderer.setSize(LW(),LH());camera.asp
 gsap.from('.logo .ltr',{y:70,rotationX:-80,autoAlpha:0,stagger:.06,duration:.9,ease:'back.out(2)',delay:.2});
 gsap.from('#screen-main > *:not(.logo)',{y:24,autoAlpha:0,stagger:.07,duration:.7,ease:'power3.out',delay:.7});
 gsap.from('#screen-main',{x:-60,autoAlpha:0,duration:.9,ease:'power3.out'});
+/* ---- PWA: install as an app ---- */
+(function(){
+  const btn=$('#b-install'),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(standalone||!btn)return;let dp=null;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;btn.style.display='';});
+  addEventListener('appinstalled',()=>{btn.style.display='none';popup('APP INSTALLED','#ffb100');});
+  if(ios)btn.style.display='';
+  btn.addEventListener('click',async()=>{if(dp){dp.prompt();await dp.userChoice.catch(()=>{});dp=null;btn.style.display='none';}
+    else popup('TAP SHARE, THEN "ADD TO HOME SCREEN"','#ffd24a');});
+  if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
 window.__game={S,keys,startRun,crash,showScreen,toMenu,navCar,setSetting,save,traffic:()=>traffic,spawn:spawnTraffic,tiles,J,world,resetJunctions,camera};
 })();

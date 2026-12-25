@@ -90,11 +90,11 @@ kbd{font-family:'Orbitron';font-size:11px;padding:2px 7px;border-radius:5px;bord
 #carnav button:hover{background:rgba(255,177,0,.8);color:#1a1200}
 #touch{position:fixed;left:0;right:0;bottom:0;padding:0 16px 18px;display:none;justify-content:space-between;align-items:flex-end;z-index:3;pointer-events:none}
 #touch .grp{display:flex;gap:12px;pointer-events:auto}
-#touch button{width:76px;height:76px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(16,20,27,.55);color:#fff;font-size:26px;backdrop-filter:blur(6px);touch-action:none}
-#touch button.w{width:84px;height:56px;border-radius:14px;font-family:'Orbitron';font-size:12px;font-weight:700;letter-spacing:.1em}
+#touch button{width:104px;height:104px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(16,20,27,.55);color:#fff;font-size:26px;backdrop-filter:blur(6px);touch-action:none}
+#touch button.w{width:120px;height:76px;border-radius:18px;font-family:'Orbitron';font-size:14px;font-weight:700;letter-spacing:.1em}
 #touch button.n{background:rgba(58,176,255,.55)}#touch button.d{background:rgba(255,177,0,.75);color:#1a1200}
-#touch .grp.r{align-items:flex-end;gap:14px}#touch .col{display:flex;flex-direction:column;gap:10px}
-#touch button.s{width:64px;height:64px;border-radius:16px;font-size:24px}
+#touch .grp.r{align-items:flex-end;gap:14px}#touch .col{display:flex;flex-direction:column;gap:10px}#touch button:active{background:rgba(255,255,255,.28)}
+#touch button.s{width:92px;height:92px;border-radius:20px;font-size:32px}
 body.ingame #touch{display:none}
 .taphint{display:none;margin:12px 0 0;font-size:14px;color:var(--mut);letter-spacing:.06em}
 @media (pointer:coarse){body.ingame #touch{display:flex}#speedo{bottom:120px}#nitro{bottom:96px}.taphint{display:block}}
@@ -163,9 +163,9 @@ html.short #pausebtn{right:108px}
 html.short .pop{font-size:17px}
 html.short #count{top:28%}
 @media (pointer:coarse){html.short #touch{padding:0 18px 10px}
-html.short #touch button{width:66px;height:66px;font-size:24px}
-html.short #touch button.w{width:78px;height:48px;font-size:12px}
-html.short #touch button.s{width:56px;height:56px;font-size:22px}
+html.short #touch button{width:92px;height:92px;font-size:32px}
+html.short #touch button.w{width:108px;height:64px;font-size:13px}
+html.short #touch button.s{width:78px;height:78px;font-size:28px}
 html.short #speedo{bottom:30px}
 html.short #speedo span{font-size:44px}
 html.short #nitro{bottom:10px;width:min(340px,calc(var(--W) * 0.38))}}

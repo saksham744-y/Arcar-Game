@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
-<link rel="apple-touch-icon" href="favicon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d1117">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Highway Rush">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Highway Rush - 3D Car Game</title>
 <meta name="claude:search" content="Highway Rush is a 3D endless highway driving game built with Three.js and GSAP. Pick from eight cars in a garage, choose a paint colour, set time of day (day, sunset, night) and difficulty, then weave through traffic, collect coins and nitro. Realistic road, trees and city skyline. Similar to Traffic Racer.">
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
@@ -38,6 +44,7 @@
     <button class="btn primary" id="b-play">PLAY</button>
     <div class="row2"><button class="btn" id="b-garage">GARAGE</button><button class="btn" id="b-settings">SETTINGS</button></div>
     <button class="btn ghost" id="b-help">HOW TO PLAY</button>
+    <button class="btn ghost" id="b-install" style="display:none">&#8681; INSTALL AS APP</button>
   </section>
 
   <section id="screen-garage" class="panel screen" style="visibility:hidden;opacity:0">
