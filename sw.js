@@ -1,5 +1,5 @@
-const V='highway-rush-v2',ASSETS=['./','index.html','css/style.css','js/game.js','js/ads.js','lib/three.min.js','lib/gsap.min.js','manifest.webmanifest','icon-192.png','icon-512.png','favicon.svg'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));});
+const V='highway-rush-v3',ASSETS=['./','index.html','css/style.css','js/game.js','js/ads.js','lib/three.min.js','lib/gsap.min.js','manifest.webmanifest','icon-192.png','icon-512.png','favicon.svg'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>Promise.allSettled(ASSETS.map(a=>c.add(a)))).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
 /* stale-while-revalidate: instant offline start, picks up updates on the next launch */
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;

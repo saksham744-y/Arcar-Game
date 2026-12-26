@@ -1161,11 +1161,23 @@ gsap.from('#screen-main',{x:-60,autoAlpha:0,duration:.9,ease:'power3.out'});
 (function(){
   const btn=$('#b-install'),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   if(standalone||!btn)return;let dp=null;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
-  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;btn.style.display='';});
+  btn.style.display='';
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;});
   addEventListener('appinstalled',()=>{btn.style.display='none';popup('APP INSTALLED','#ffb100');});
-  if(ios)btn.style.display='';
-  btn.addEventListener('click',async()=>{if(dp){dp.prompt();await dp.userChoice.catch(()=>{});dp=null;btn.style.display='none';}
-    else popup('TAP SHARE, THEN "ADD TO HOME SCREEN"','#ffd24a');});
+  async function why(){
+    const out=[];
+    if(!window.isSecureContext)out.push('This page is not on valid HTTPS (browser shows "Not secure"). Chrome only installs apps from a trusted https:// address.');
+    if(!('serviceWorker' in navigator))out.push('Service workers are unavailable here.');
+    else{const r=await navigator.serviceWorker.getRegistration().catch(()=>null);if(!r)out.push('Offline worker (sw.js) did not register - usually caused by the HTTPS problem or a missing sw.js file.');}
+    try{const r=await fetch('manifest.webmanifest');if(!r.ok)throw 0;const j=await r.json();
+      for(const ic of j.icons||[]){const x=await fetch(ic.src);if(!x.ok)out.push('Missing file on server: '+ic.src);}}
+    catch(e){out.push('manifest.webmanifest is missing on the server.');}
+    return out;}
+  btn.addEventListener('click',async()=>{
+    if(dp){dp.prompt();await dp.userChoice.catch(()=>{});dp=null;return;}
+    if(ios){popup('TAP SHARE, THEN "ADD TO HOME SCREEN"','#ffd24a');return;}
+    const o=await why();
+    alert(o.length?'Cannot install yet:\n\n- '+o.join('\n- '):'The browser has not offered install yet. Open the browser menu (three dots) and choose "Install app" or "Add to Home screen". If you only see "Create shortcut", reload once and try again.');});
   if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
 window.__game={S,keys,startRun,crash,showScreen,toMenu,navCar,setSetting,save,traffic:()=>traffic,spawn:spawnTraffic,tiles,J,world,resetJunctions,camera};
